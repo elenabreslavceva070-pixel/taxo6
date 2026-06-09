@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Налоговые льготы и ставки НДС | Справочник</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eef2f7 0%, #e0e7ef 100%);
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, 'Roboto', sans-serif;
+            padding: 0.75rem;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* главный контейнер - максимально компактный, без лишних элементов */
+        .trainer-container {
+            max-width: 860px;
+            width: 100%;
+            background: #FFFFFF;
+            border-radius: 1.25rem;
+            box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.02);
+            overflow: hidden;
+        }
+
+        /* шапка полностью удалена — без заголовков и подзаголовков */
+        /* оставляем только основную область */
+
+        /* основная область - уменьшенные паддинги, без отступов сверху */
+        .stages-area {
+            padding: 0.8rem 1rem 1rem 1rem;
+        }
+
+        /* каждая карточка этапа - плотнее */
+        .stage-card {
+            background: #FFFFFF;
+            border: 1.5px solid #95CAFA;
+            border-radius: 0.9rem;
+            margin-bottom: 0.65rem;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .stage-card:hover {
+            border-color: #7bb3e0;
+            box-shadow: 0 2px 6px -4px rgba(149,202,250,0.3);
+        }
+
+        /* заголовок этапа — минимальный паддинг */
+        .stage-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.55rem 0.9rem;
+            cursor: pointer;
+            background: #FEFEFE;
+            transition: background 0.15s;
+            user-select: none;
+        }
+
+        .stage-header:hover {
+            background: #F9FDFF;
+        }
+
+        .stage-title {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            font-weight: 600;
+            font-size: 0.92rem;
+            color: #1E3A5F;
+        }
+
+        .stage-number {
+            background: #95CAFA20;
+            width: 24px;
+            height: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.75rem;
+            color: #2a6285;
+            border: 1px solid #95CAFA60;
+            flex-shrink: 0;
+        }
+
+        /* кнопка плюс/минус - компактная */
+        .toggle-icon {
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: #3C8DC5;
+            width: 24px;
+            text-align: center;
+            line-height: 1;
+        }
+
+        /* контент этапа (скрыт) */
+        .stage-content {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.28s ease-out, opacity 0.2s ease, padding 0.2s;
+            background: #FCFDFF;
+            border-top: 0px solid #eef2fa;
+            padding: 0 0.9rem;
+        }
+
+        .stage-content.show {
+            max-height: 360px;
+            opacity: 1;
+            padding: 0 0.9rem 0.6rem 0.9rem;
+            border-top: 1px solid #e2ecf7;
+        }
+
+        .stage-description {
+            color: #2c4a6e;
+            line-height: 1.45;
+            font-size: 0.82rem;
+            margin-top: 0.6rem;
+        }
+
+        .stage-description p {
+            margin-bottom: 0.2rem;
+        }
+
+        /* футер полностью удален — без текста */
+
+        @media (max-width: 600px) {
+            body { padding: 0.5rem; }
+            .stage-title { font-size: 0.85rem; gap: 0.5rem; }
+            .stage-number { width: 22px; height: 22px; font-size: 0.7rem; }
+            .toggle-icon { font-size: 1.1rem; width: 22px; }
+            .stage-header { padding: 0.5rem 0.75rem; }
+            .stages-area { padding: 0.6rem 0.75rem 0.8rem 0.75rem; }
+            .stage-content.show { padding: 0 0.75rem 0.5rem 0.75rem; }
+            .stage-content.show { max-height: 420px; }
+        }
+
+        /* легкая анимация */
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(-3px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stage-content.show .stage-description {
+            animation: fadeSlide 0.2s ease-out;
+        }
+    </style>
+</head>
+<body>
+<div class="trainer-container">
+    <!-- Шапка и футер полностью удалены: нет ни заголовка "Налоговые льготы", ни подвала "Информация для налогового планирования" -->
+    <div class="stages-area" id="stagesArea">
+        <!-- этапы генерируются динамически -->
+    </div>
+</div>
+
+<script>
+    // ------------------------------------------------------------------
+    // ТОЧНЫЕ ДАННЫЕ ПО ТЕКСТУ ЗАДАНИЯ (без выдуманных фраз)
+    // ------------------------------------------------------------------
+    const stagesData = [
+        {
+            title: "Освобождение по статье 145 НК РФ",
+            description: `<p>Если ваша компания не применяет УСН или ЕСХН и ее выручка за последние три месяца не превысила 2 млн рублей без учета НДС, можете не платить НДС. Для этого направьте уведомление в налоговую инспекцию.</p>`
+        },
+        {
+            title: "УСН",
+            description: `<p>Если ваша компания работает на УСН, проверьте размер доходов. Пока доход не превысил 20 млн рублей, вы сохраняете право на освобождение от НДС. После превышения лимита придется платить налог по пониженной ставке 5 или 7 процентов.</p>`
+        },
+        {
+            title: "Гостиничный бизнес",
+            description: `<p>Если ваша компания оказывает услуги временного проживания и входит в реестр классифицированных средств размещения, применяйте ставку НДС 0 процентов до конца 2030 года. Для компаний на УСН действует дополнительное ограничение по доходам.</p>`
+        },
+        {
+            title: "Общепит",
+            description: `<p>Если ваша компания работает в сфере общепита, проверьте структуру выручки и размер доходов. При соблюдении условий можете получить освобождение от НДС. Для компаний на УСН действует отдельная льгота до конца 2026 года.</p>`
+        },
+        {
+            title: "Экспорт товаров",
+            description: `<p>Если ваша компания экспортирует товары, применяйте ставку НДС 0 процентов. Главное — собрать и вовремя представить в налоговую документы, которые подтверждают экспорт.</p>`
+        },
+        {
+            title: "Международные перевозки",
+            description: `<p>Если ваша компания оказывает услуги международной перевозки, применяйте ставку НДС 0 процентов. Для этого подготовьте договор и документы, которые подтверждают перевозку.</p>`
+        },
+        {
+            title: "Свободные таможенные зоны",
+            description: `<p>Если ваша компания продает товары для использования в свободной экономической зоне, у вас есть льгота, и НДС вы рассчитываете по нулевой ставке.</p>`
+        },
+        {
+            title: "Участники проекта «Сколково»",
+            description: `<p>Если ваша компания участвует в проекте «Сколково» и соблюдает ограничения по прибыли, вы можете получить освобождение от НДС.</p>`
+        },
+        {
+            title: "Производители БПЛА",
+            description: `<p>Если ваша компания производит беспилотники малого класса или комплектующие к ним, с 2026 года применяйте нулевую ставку НДС. Льгота действует для аппаратов с максимальной взлетной массой до 30 кг и распространяется на период до конца 2027 года.</p>`
+        }
+    ];
+
+    // Рендер аккордеона — только карточки, без шапки и футера
+    function renderAccordion() {
+        const container = document.getElementById('stagesArea');
+        if (!container) return;
+        
+        let html = '';
+        stagesData.forEach((stage, idx) => {
+            const stageId = `stage-${idx}`;
+            html += `
+                <div class="stage-card" data-stage-index="${idx}">
+                    <div class="stage-header" data-toggle="${stageId}">
+                        <div class="stage-title">
+                            <span class="stage-number">${idx + 1}</span>
+                            <span>${stage.title}</span>
+                        </div>
+                        <div class="toggle-icon" id="icon-${stageId}">+</div>
+                    </div>
+                    <div class="stage-content" id="${stageId}">
+                        <div class="stage-description">
+                            ${stage.description}
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        container.innerHTML = html;
+        
+        // Обработчики кликов (аккордеон)
+        const headers = document.querySelectorAll('.stage-header');
+        headers.forEach(header => {
+            header.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const toggleId = header.getAttribute('data-toggle');
+                if (toggleId) {
+                    const contentDiv = document.getElementById(toggleId);
+                    const iconSpan = document.getElementById(`icon-${toggleId}`);
+                    if (contentDiv) {
+                        const isNowVisible = contentDiv.classList.contains('show');
+                        if (!isNowVisible) {
+                            contentDiv.classList.add('show');
+                            if (iconSpan) iconSpan.innerHTML = '−';
+                        } else {
+                            contentDiv.classList.remove('show');
+                            if (iconSpan) iconSpan.innerHTML = '+';
+                        }
+                    }
+                }
+            });
+        });
+    }
+    
+    renderAccordion();
+</script>
+</body>
+</html>
